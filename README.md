@@ -33,7 +33,7 @@ curl -X POST http://127.0.0.1:5000/notes -H "Content-Type: application/json" -d 
 ```
 
 ## Screenshot
-![Screenshot](screenshot.png)
+![Screenshot](screenshot.jpg)
 
 ## Project structure
 ```
