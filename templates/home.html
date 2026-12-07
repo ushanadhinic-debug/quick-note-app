@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1 class="text-center">Your Notes!</h1>
+
+<div class="form-group mt-3">
+  <textarea id="note" class="form-control" rows="3"
+            placeholder="Write a note..."></textarea>
+  <div id="error" class="text-danger mt-1" role="alert"></div>
+  <div class="text-center mt-2">
+    <button id="save" type="button" class="btn btn-primary">Save</button>
+  </div>
+</div>
+
+<ul class="list-group list-group-flush mt-4" id="notes"></ul>
+{% endblock %}
+
+{% block javascript %}
+<script>
+  const listEl = document.getElementById("notes");
+  const noteEl = document.getElementById("note");
+  const errorEl = document.getElementById("error");
+
+  function renderNotes(notes) {
+    listEl.innerHTML = "";
+    if (notes.length === 0) {
+      const li = document.createElement("li");
+      li.className = "list-group-item text-muted";
+      li.textContent = "No notes yet.";
+      listEl.appendChild(li);
+      return;
+    }
+    notes.forEach(n => {
+      const li = document.createElement("li");
+      li.className = "list-group-item";
+      const text = document.createElement("div");
+      text.textContent = n.text;
+      text.style.whiteSpace = "pre-wrap";
+      const time = document.createElement("small");
+      time.className = "text-muted";
+      time.textContent = new Date(n.created_at).toLocaleString();
+      li.appendChild(text);
+      li.appendChild(time);
+      listEl.appendChild(li);
+    });
+  }
+
+  async function loadNotes() {
+    const res = await fetch("/notes");
+    renderNotes(await res.json());
+  }
+
+  async function saveNote() {
+    errorEl.textContent = "";
+    const res = await fetch("/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: noteEl.value })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      errorEl.textContent = data.error || "Could not save note.";
+      return;
+    }
+    noteEl.value = "";
+    await loadNotes();
+  }
+
+  document.getElementById("save").addEventListener("click", saveNote);
+  loadNotes();
+</script>
+{% endblock %}
